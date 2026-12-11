@@ -1,0 +1,6 @@
+*.o
+*.EFI
+disk.img
+esp/
+OVMF_VARS.fd
+
