@@ -3,6 +3,7 @@
 #include "io.h"
 #include "keyboard.h"
 #include "font.h"
+
 // 1. Bare-Metal CPU Port I/O (Inline Assembly)
 
 static inline void cli(void)
@@ -35,16 +36,6 @@ void clear_screen(Terminal *t, uint32_t bg_color)
     t->cursor_y = 30;
 }
 
-// void draw_opener(Terminal *t)
-// {
-//     for(int i = 0;i<20;i++)
-//     {
-//         t->fb[t->width - (t->width)/3 + i] = t->color;
-//         t->fb[t->width - (t->width)/3 + i] = t->color;
-//     }
-// }
-
-
 
 void draw_glyph(Terminal *t, const uint8_t glyph[8])
 {
@@ -67,8 +58,8 @@ void draw_glyph(Terminal *t, const uint8_t glyph[8])
         {
             if (glyph[row] & (0x80 >> col))
             {
-                int px = t->cursor_x + (col * 2);
-                int py = t->cursor_y + (row * 2);
+                int px = t->cursor_x + (col*2);
+                int py = t->cursor_y + (row*2);
                 t->fb[py * t->pitch + px] = t->color;
                 t->fb[py * t->pitch + (px + 1)] = t->color;
                 t->fb[(py + 1) * t->pitch + px] = t->color;
@@ -80,12 +71,13 @@ void draw_glyph(Terminal *t, const uint8_t glyph[8])
     t->cursor_x += 20;
 }
 
+
 // Draw one character: handles newline, space and unknown characters safely.
 void put_char(Terminal *t, char c)
 {
     if (c == '\n')
     {
-        t->cursor_x = 30;
+        t->cursor_x = 20;
         t->cursor_y += 24;
         return;
     }
@@ -94,7 +86,7 @@ void put_char(Terminal *t, char c)
         t->cursor_x += 20;
         return;
     }
-    const uint8_t *glyph = font_lookup[(uint8_t)c];
+    const uint8_t *glyph = font_lookup[(uint8_t) (c>=97 && c<= 122?(CAPS_LOCK_STATE?(c-32):c):c)];
     if (glyph != NULL)
     {
         draw_glyph(t, glyph);
@@ -129,6 +121,8 @@ void draw_string_centered(Terminal *t, const char *s) {
     t->cursor_x = (t->width - w) / 2;
     t->cursor_y = (t->height - 16) / 2;
     draw_string(t, s);
+    t->cursor_x = 20;
+    t->cursor_y = 20;
 }
 
 
@@ -194,8 +188,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable
     cli();
     clear_screen(&term, 0x00101820);
     draw_string_centered(&term, "HELLO WORLD");
-    term.cursor_x = 20;
-    term.cursor_y = 20;
+
     // C. Main loop: poll the PS/2 keyboard forever (never return after ExitBootServices until esc is pressed)
     while (1)
     {
@@ -212,6 +205,8 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable
             {
                 put_char(&term, c);
             }
+            
+            
         }
         else
         {

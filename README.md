@@ -2,7 +2,7 @@
 A hobby x86_64 UEFI based Bootloader and future Kernel + OS. 
 
 # Status
-Currently it can only take keyboard inputs, that too just the UpperCase Alphabets and not even any numerics or symbols/characters.
+Currently it can only take keyboard inputs, that too just Alphabets (both UpperCase and LowerCase) + Numerics + Few Special Symbols.
 
 # Features
 1. Boots using UEFI for x86_64
@@ -76,7 +76,7 @@ bootloader and a very small "kernel".
 | `main.c` | Entry point, screen setup, pixel drawing, main loop |
 | `efi.h` | Few hand-written UEFI definitions (tables, GOP, GUIDs) |
 | `keyboard.c / .h` | Reads PS/2 scancodes and converts them to characters |
-| `font.c / .h` | 8x8 bitmap font (letters A-Z) |
+| `font.c / .h` | 8x8 bitmap font (letters A-Z , a-z, 0-9, and a few Special Characters) |
 | `io.h` | Port I/O helper (`inb`) |
 | `build.sh` | Compiles and links the EFI binary |
 | `run.sh` | Builds, then runs it in QEMU with OVMF firmware |
@@ -97,8 +97,8 @@ are ignored for now, and a lookup table converts scancodes to characters.
 
 ### Current limitations
 
-- Only Alphabets (that too just UPPERCASE) could be typed and no other numerics or symbols.
-- No Backspace, Shift or arrow keys or even Caps Lock.
+- A few Special Characters can only be typed.
+- No Backspace, Shift or arrow keys.
 - Any keyboards that are USB connected won't work since, BootServices are exited and no USB keyboard is being loaded. So only those with PC/2 (which most built-in laptop keyboard are) can be used.
 - No interrupts, memory management or separate kernel yet.
 
