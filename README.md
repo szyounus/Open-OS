@@ -2,7 +2,7 @@
 A hobby x86_64 UEFI based Bootloader and future Kernel + OS. 
 
 # Status
-Currently it can only take keyboard inputs, that too just Alphabets (both UpperCase and LowerCase) + Numerics + Few Special Symbols.
+Currently it can only take keyboard inputs, that too Alphabets(Lowercase and Uppercase) + Symbols, but doesn't work with the numpad.
 
 # Features
 1. Boots using UEFI for x86_64
@@ -87,18 +87,18 @@ Each character is an 8x8 bitmap, stored as 8 bytes (one per row, one bit per
 pixel). The program draws each set bit as a 2x2 block of pixels, so a glyph is
 16x16 pixels, with 20 pixels between characters and 24 between lines. Lines
 wrap at the right edge, and the screen is cleared when the text reaches the
-bottom.
+bottom. The scancodes for a key press and release are shown on the right bottomm part of the screen.
 
 ### Keyboard input
 
 The keyboard is read directly from the PS/2 controller: port `0x64` says
-whether a byte is waiting, and port `0x60` holds the scancode. Key releases
-are ignored for now, and a lookup table converts scancodes to characters.
+whether a byte is waiting, and port `0x60` holds the scancode. Key Presses and Releases are both shown on screen, and a lookup table converts scancodes to characters.
 
 ### Current limitations
 
-- A few Special Characters can only be typed.
-- No Backspace, Shift or arrow keys.
+- Numpad is not usable.
+- No arrow keys.
+- Backspacing on the beginning of a line will get to the line before it but at the end even if there wasn't anything typed there.
 - Any keyboards that are USB connected won't work since, BootServices are exited and no USB keyboard is being loaded. So only those with PC/2 (which most built-in laptop keyboard are) can be used.
 - No interrupts, memory management or separate kernel yet.
 
