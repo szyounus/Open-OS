@@ -4,6 +4,7 @@
 #include "keyboard.h"
 #include "font.h"
 
+
 // 1. Bare-Metal CPU Port I/O (Inline Assembly)
 static inline void cli(void)
 {
@@ -40,7 +41,7 @@ void draw_glyph(Terminal *t, const uint8_t glyph[8])
     // Horizontal wrap (2x scale = 16x16 px glyphs)
     if (t->cursor_x + 20 >= t->width)
     {
-        t->cursor_x = 30;
+        t->cursor_x = 20;
         t->cursor_y += 24;
     }
 
@@ -83,7 +84,7 @@ void put_char(Terminal *t, char c)
         t->cursor_x += 20;
         return;
     }
-    const uint8_t *glyph = font_lookup[(uint8_t)(c >= 97 && c <= 122 ? (CAPS_LOCK_STATE ? (c - 32) : c) : c)];
+    const uint8_t *glyph = font_lookup[(uint8_t)c];
     if (glyph != NULL)
     {
         draw_glyph(t, glyph);
@@ -164,6 +165,32 @@ void displaykeycode(Terminal *t, uint8_t scancode)
     t->cursor_y = temp_cursor_y;
 }
 
+void clear_char_backspace(Terminal *t)
+{
+
+    if(t->cursor_x < 30)
+    {
+        if(t->cursor_y <= 30)
+            return;
+        t->cursor_x = t->width-20;
+        t->cursor_y-=24;
+    }
+    t->cursor_x-=20;
+    for(int row = 0; row<8;row++)
+    {
+        for(int col = 0; col < 8; col++)
+        {
+            int px = t->cursor_x + (col * 2);
+            int py = t->cursor_y + (row * 2);
+            t->fb[py * t->pitch + px] = 0x00101820;
+            t->fb[py * t->pitch + (px + 1)] = 0x00101820;
+            t->fb[(py + 1) * t->pitch + px] = 0x00101820;
+            t->fb[(py + 1) * t->pitch + (px + 1)] = 0x00101820;
+        }
+    }
+    
+}
+
 // 4. UEFI Entry Point
 EFI_STATUS EFIAPI efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
 {
@@ -232,14 +259,18 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable
         uint8_t scancode = poll_keyboard();
         if (scancode != 0)
         {
+            displaykeycode(&term, scancode);
             char c = translate_code(scancode);
             if (c == 27)
             {
                 SystemTable->RuntimeServices->ResetSystem(
                     EFI_RESET_SHUTDOWN, EFI_SUCCESS, 0, NULL);
             }
-            displaykeycode(&term, scancode);
-            if (c != '\0')
+            if(c=='\b')
+            {
+                clear_char_backspace(&term);
+            }
+            else if (c != '\0')
             {
                 put_char(&term, c);
             }
