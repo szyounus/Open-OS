@@ -1,5 +1,4 @@
 #include "font.h"
-
 const uint8_t glyph_A[8] = {
         0b00011000,
         0b01100110,
@@ -964,7 +963,7 @@ const uint8_t glyph_tilde[8] =
 
 
 // Unlisted characters stay NULL, so callers must check before drawing.
-const uint8_t *const font_lookup[256] = {
+const uint8_t *const font_lookup[128] = {
     ['A'] = glyph_A,
     ['a'] = glyph_a,
     ['B'] = glyph_B,

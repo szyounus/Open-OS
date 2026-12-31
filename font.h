@@ -2,7 +2,7 @@
 #define FONTS_H
 #include <stdint.h>
 
-extern const uint8_t* const font_lookup[256];
+extern const uint8_t* const font_lookup[128];
 
 extern const uint8_t glyph_A[8];
 extern const uint8_t glyph_B[8];
